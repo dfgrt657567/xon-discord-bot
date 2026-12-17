@@ -40,18 +40,18 @@ function getCleanDisplayName(member) {
 /**
  * Pre-renders the member's circular mirror avatar and Playfair Italic display name.
  */
-async function createWelcomeOverlay(member, W, H, sx, sy) {
+async function createWelcomeOverlay(member, W, H) {
   ensureFont();
   const overlayCanvas = createCanvas(W, H);
   const oCtx = overlayCanvas.getContext('2d');
   oCtx.imageSmoothingEnabled = true;
   oCtx.imageSmoothingQuality = 'high';
 
-  // Full edge-to-edge mirror ellipse fit (scaled from 480x270 source coordinates)
-  const cx = 335 * sx;
-  const cy = 149 * sy;
-  const rx = 74 * sx;
-  const ry = 76 * sy;
+  // Enlarged full mirror circle fit (normalized from 1280x720 v8.mp4 source coordinates)
+  const cx = (848 / 1280) * W;
+  const cy = (384 / 720) * H;
+  const rx = (146 / 1280) * W;
+  const ry = (146 / 720) * H;
 
   try {
     const avatarUrl = member.user.displayAvatarURL({ extension: 'png', size: 256 });
@@ -76,14 +76,14 @@ async function createWelcomeOverlay(member, W, H, sx, sy) {
 
   // Stylish display name right under cursive "Welcome"
   const displayName = getCleanDisplayName(member);
-  const tx = 96 * sx;
-  const ty = 174 * sy;
-  const maxW = 172 * sx;
+  const tx = (227 / 1280) * W;
+  const ty = (468 / 720) * H;
+  const maxW = (340 / 1280) * W;
 
   oCtx.save();
   oCtx.textAlign = 'center';
   oCtx.textBaseline = 'middle';
-  oCtx.font = `bold ${Math.round(21 * sx)}px PlayfairItalic, Georgia, sans-serif`;
+  oCtx.font = `bold ${Math.round((54 / 1280) * W)}px PlayfairItalic, Georgia, sans-serif`;
 
   oCtx.shadowColor = 'rgba(65, 16, 38, 0.95)';
   oCtx.shadowBlur = 9;
@@ -148,7 +148,7 @@ async function generateAnimatedGifAttachment(member) {
     const W = 384;
     const H = 216;
 
-    const overlayCanvas = await createWelcomeOverlay(member, W, H, W / SW, H / SH);
+    const overlayCanvas = await createWelcomeOverlay(member, W, H);
     const {
       compCanvas,
       compCtx,
@@ -191,7 +191,7 @@ async function generateAnimatedGifAttachment(member) {
       const index = applyPalette(rgba, palette);
       encoder.writeFrame(index, W, H, {
         palette,
-        delay: 20, // 50 FPS smooth GIF limit in Discord/Chromium
+        delay: 40, // 25 FPS smooth real-time playback for v8 blink loop
         repeat: i === 0 ? 0 : undefined,
       });
 
