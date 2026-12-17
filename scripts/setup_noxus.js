@@ -50,12 +50,12 @@ client.once('clientReady', async () => {
         '+ Smooth Performance\n' +
         '+ Instant Injection\n' +
         '```\n' +
-        '💰 **SPECIAL DISCOUNT PRICE LIST**\n' +
+        '💰 **PRICE LIST**\n' +
         '```ini\n' +
-        '🕐 1 Day       ➜  ₹30     [Regular: ₹40]\n' +
-        '📅 7 Days      ➜  ₹149    [Regular: ₹199]\n' +
-        '🗓️ 30 Days     ➜  ₹499    [Regular: ₹599]\n' +
-        '🗿 Lifetime    ➜  ₹1,999  [Regular: ₹3,500]\n' +
+        '🕐 1 Day       ➜  ₹30\n' +
+        '📅 7 Days      ➜  ₹149\n' +
+        '🗓️ 30 Days     ➜  ₹499\n' +
+        '🗿 Lifetime    ➜  ₹1,999\n' +
         '```\n' +
         '> ⚡ **Instant Key Delivery** • 🛠️ **24/7 Support** • 🔒 **100% Anti-Ban Guarantee**'
       )

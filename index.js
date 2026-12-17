@@ -62,10 +62,10 @@ const PRODUCTS = {
     description: '0 Fake Damage, Speed, Location ESP, Safe',
     color: 0x00d26a,
     plans: [
-      { label: '🕐 1 Day — ₹30 (was ₹40)', value: '1d', price: '₹30', duration: '1 Day' },
-      { label: '📅 7 Days — ₹149 (was ₹199)', value: '7d', price: '₹149', duration: '7 Days' },
-      { label: '🗓️ 30 Days — ₹499 (was ₹599)', value: '30d', price: '₹499', duration: '30 Days' },
-      { label: '🗿 Lifetime — ₹1,999 (was ₹3,500)', value: 'life', price: '₹1,999', duration: 'Lifetime' },
+      { label: '🕐 1 Day — ₹30', value: '1d', price: '₹30', duration: '1 Day' },
+      { label: '📅 7 Days — ₹149', value: '7d', price: '₹149', duration: '7 Days' },
+      { label: '🗓️ 30 Days — ₹499', value: '30d', price: '₹499', duration: '30 Days' },
+      { label: '🗿 Lifetime — ₹1,999', value: 'life', price: '₹1,999', duration: 'Lifetime' },
     ],
   },
   bypass: {
