@@ -6,6 +6,7 @@ require('dotenv').config();
 
 // ✅ Create Discord Client
 const client = new Client({
+  rest: { timeout: 60_000 },
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,

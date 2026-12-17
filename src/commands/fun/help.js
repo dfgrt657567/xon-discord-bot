@@ -33,6 +33,10 @@ module.exports = {
         {
           name: '📊 Utility',
           value: [
+            '`/welcome setup` — Setup animated welcome GIF channel (Manage Server)',
+            '`/welcome test` — Preview animated welcome card',
+            '`/welcome status` — View current welcome setup',
+            '`/welcome off` — Disable welcome cards',
             '`/serverinfo` — Server information',
             '`/userinfo [@user]` — User information',
             '`/help` — Show this menu',

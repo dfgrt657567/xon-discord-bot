@@ -13,7 +13,22 @@ const commandList = [
   require('../commands/moderation/timeout'),
   require('../commands/moderation/warn'),
   require('../commands/tickets/ticket'),
+  require('../commands/utility/welcome'),
 ];
+
+async function syncGuildCommands(guild, commandsPayload) {
+  if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) return;
+  try {
+    const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
+    const guildId = typeof guild === 'string' ? guild : guild.id;
+    const guildLabel = typeof guild === 'string' ? guild : `${guild.name} (${guild.id})`;
+    console.log(`🔄 Registering ${commandsPayload.length} commands to guild: ${guildLabel}`);
+    await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, guildId), { body: commandsPayload });
+    console.log(`✅ Slash commands registered to ${guildLabel}!`);
+  } catch (error) {
+    console.error(`❌ Error registering commands for guild ${guild?.id || guild}:`, error.message);
+  }
+}
 
 function loadCommands(client) {
   const commands = [];
@@ -26,24 +41,12 @@ function loadCommands(client) {
     }
   }
 
-  // Register slash commands to XON OFFICIAL server
+  // Register slash commands to every active guild
   client.once('ready', async () => {
-    try {
-      const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
-      const guildId = process.env.GUILD_ID;
-
-      console.log(`🔄 Registering ${commands.length} commands to guild: ${guildId}`);
-
-      await rest.put(
-        Routes.applicationGuildCommands(process.env.CLIENT_ID, guildId),
-        { body: commands }
-      );
-
-      console.log(`✅ All slash commands registered to XON OFFICIAL!`);
-    } catch (error) {
-      console.error('❌ Error registering commands:', error);
+    for (const [, guild] of client.guilds.cache) {
+      await syncGuildCommands(guild, commands);
     }
   });
 }
 
-module.exports = { loadCommands };
+module.exports = { loadCommands, syncGuildCommands };
