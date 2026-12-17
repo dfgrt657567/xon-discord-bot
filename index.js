@@ -20,7 +20,9 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 const welcomeCommand = require('./src/commands/utility/welcome');
+const vcCommand = require('./src/commands/utility/vc');
 const guildMemberAddHandler = require('./src/events/guildMemberAdd');
+const voiceStateUpdateHandler = require('./src/events/voiceStateUpdate');
 const { syncGuildCommands } = require('./src/handlers/commandHandler');
 
 const SELLER_ID = '1275094387906580574'; // 1060_m.m
@@ -204,6 +206,7 @@ const allCommands = [
               '`/welcome test` — Preview animated welcome card',
               '`/welcome status` — View welcome settings',
               '`/welcome off` — Disable welcome cards',
+              '`/vc test | voice | status | off` — Girl-voice VC join announcer',
               '`/silentalm` — Send Silent Aim product info',
               '`/serverinfo` — Server information',
               '`/userinfo [@user]` — User information',
@@ -396,6 +399,9 @@ const allCommands = [
 
   // 10. Animated Welcome Command (multi-server)
   welcomeCommand,
+
+  // 11. Girl-Voice VC Welcome Command (multi-server)
+  vcCommand,
 ];
 
 // Register in client.commands collection
@@ -804,6 +810,11 @@ client.on('guildCreate', async guild => {
 // ─── Member Welcome Event (Multi-server animated GIF card) ──
 client.on('guildMemberAdd', async member => {
   await guildMemberAddHandler.execute(member, client);
+});
+
+// ─── Voice Channel Girl-Voice Welcome Event ─────────────────
+client.on('voiceStateUpdate', async (oldState, newState) => {
+  await voiceStateUpdateHandler.execute(oldState, newState, client);
 });
 
 // ─── Error Resilience (Prevent crashes on transient network errors) ───

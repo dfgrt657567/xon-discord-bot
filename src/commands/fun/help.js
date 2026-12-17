@@ -37,6 +37,7 @@ module.exports = {
             '`/welcome test` — Preview animated welcome card',
             '`/welcome status` — View current welcome setup',
             '`/welcome off` — Disable welcome cards',
+            '`/vc test | voice | status | off` — Girl-voice VC join announcements',
             '`/serverinfo` — Server information',
             '`/userinfo [@user]` — User information',
             '`/help` — Show this menu',

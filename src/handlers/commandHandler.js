@@ -14,6 +14,7 @@ const commandList = [
   require('../commands/moderation/warn'),
   require('../commands/tickets/ticket'),
   require('../commands/utility/welcome'),
+  require('../commands/utility/vc'),
 ];
 
 async function syncGuildCommands(guild, commandsPayload) {

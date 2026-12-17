@@ -3,6 +3,7 @@ const events = [
   require('../events/interactionCreate'),
   require('../events/guildCreate'),
   require('../events/guildMemberAdd'),
+  require('../events/voiceStateUpdate'),
 ];
 
 function loadEvents(client) {
