@@ -100,6 +100,15 @@ const PRODUCTS = {
       { label: '💎 Lifetime Access — ₹699', value: 'life', price: '₹699', duration: 'Lifetime' },
     ],
   },
+  fps: {
+    label: '🚀 FPS Booster — Permanent',
+    description: 'FPS Booster EXE + PC Optimization File, Permanent Access',
+    color: 0x7c3aed,
+    noxusOnly: true,
+    plans: [
+      { label: '♾️ Permanent Access — ₹499', value: 'perm', price: '₹499', duration: 'Permanent' },
+    ],
+  },
   support: {
     label: '🛠️ General Support / Help',
     description: 'General questions, assistance or queries',
@@ -282,7 +291,13 @@ async function handleOpen(interaction, productHint = null) {
 
   // NOXUS server: Dedicated single-product ticket flow based on channel/button
   if (interaction.guildId === '1410262377865154692') {
-    const productKey = (productHint === 'chams' || interaction.channelId === '1575076906435608721') ? 'chams' : 'silent';
+    const NOXUS_CHANNEL_PRODUCT = {
+      '1575076906435608721': 'chams', // 💠│only-location
+      '1578415355972427806': 'fps',   // 💠│fps-booster
+    };
+    const productKey = (productHint && PRODUCTS[productHint])
+      ? productHint
+      : (NOXUS_CHANNEL_PRODUCT[interaction.channelId] || 'silent');
     const product = PRODUCTS[productKey];
     const planOptions = product.plans.map(p => ({
       label: p.label,
@@ -292,7 +307,7 @@ async function handleOpen(interaction, productHint = null) {
 
     const selectMenu = new StringSelectMenuBuilder()
       .setCustomId(`ticket_plan:${productKey}`)
-      .setPlaceholder(`⏱️ Select ${productKey === 'chams' ? 'Chams DLL' : 'Silent Aim'} Plan...`)
+      .setPlaceholder(`⏱️ Select ${product.label} Plan...`)
       .addOptions(planOptions);
 
     const row = new ActionRowBuilder().addComponents(selectMenu);
@@ -300,9 +315,9 @@ async function handleOpen(interaction, productHint = null) {
     const planListText = product.plans.map(p => `• **${p.duration}** ➜ ${p.price}`).join('\n');
     const embed = new EmbedBuilder()
       .setColor(product.color)
-      .setTitle(productKey === 'chams' ? '🔥 NOXUS • Chams DLL (Only-Location)' : '🎯 NOXUS • Select Silent Aim Plan')
+      .setTitle(`NOXUS • ${product.label}`)
       .setDescription(
-        'Select your validity plan below to create your private order ticket:\n\n' +
+        'Select your plan below to create your private order ticket:\n\n' +
         `${planListText}\n\n` +
         '👇 Choose your plan:'
       );
