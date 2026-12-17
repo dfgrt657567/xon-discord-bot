@@ -52,10 +52,10 @@ client.once('clientReady', async () => {
         '```\n' +
         '💰 **PRICE LIST**\n' +
         '```ini\n' +
-        '🕐 1 Day       ➜  ₹30\n' +
-        '📅 7 Days      ➜  ₹149\n' +
-        '🗓️ 30 Days     ➜  ₹499\n' +
-        '🗿 Lifetime    ➜  ₹1,999\n' +
+        '🕐 1 Day       ➜  ₹40\n' +
+        '📅 1 Week      ➜  ₹199\n' +
+        '🗓️ 1 Month     ➜  ₹599\n' +
+        '🗿 Lifetime    ➜  ₹2,999\n' +
         '```\n' +
         '> ⚡ **Instant Key Delivery** • 🛠️ **24/7 Support** • 🔒 **100% Anti-Ban Guarantee**'
       )
@@ -94,7 +94,7 @@ client.once('clientReady', async () => {
         '**Welcome to NOXUS Ticket Support!**\n' +
         'Open a ticket to purchase **Silent Aim** or to receive customer support!\n\n' +
         '📌 **Step 1:** Click the **📩 Open Ticket / Buy Now** button below.\n' +
-        '📌 **Step 2:** Choose your validity plan (**1 Day / 7 Days / 30 Days / Lifetime**).\n' +
+        '📌 **Step 2:** Choose your validity plan (**1 Day / 1 Week / 1 Month / Lifetime**).\n' +
         '📌 **Step 3:** Your private ticket channel will be generated automatically!\n\n' +
         '> ⚡ **Instant Key Activation** • 🛠️ **24/7 Active Staff** • 🔒 **Main ID Safe**'
       )

@@ -32,10 +32,10 @@ const PRODUCTS = {
     description: '0 Fake Damage, Speed, Location ESP, Safe',
     color: 0x00d26a,
     plans: [
-      { label: '🕐 1 Day — ₹30', value: '1d', price: '₹30', duration: '1 Day' },
-      { label: '📅 7 Days — ₹149', value: '7d', price: '₹149', duration: '7 Days' },
-      { label: '🗓️ 30 Days — ₹499', value: '30d', price: '₹499', duration: '30 Days' },
-      { label: '🗿 Lifetime — ₹1,999', value: 'life', price: '₹1,999', duration: 'Lifetime' },
+      { label: '🕐 1 Day — ₹40', value: '1d', price: '₹40', duration: '1 Day' },
+      { label: '📅 1 Week — ₹199', value: '7d', price: '₹199', duration: '1 Week' },
+      { label: '🗓️ 1 Month — ₹599', value: '30d', price: '₹599', duration: '1 Month' },
+      { label: '🗿 Lifetime — ₹2,999', value: 'life', price: '₹2,999', duration: 'Lifetime' },
     ],
   },
   bypass: {
@@ -287,15 +287,13 @@ async function handleOpen(interaction) {
 
     const row = new ActionRowBuilder().addComponents(selectMenu);
 
+    const planListText = product.plans.map(p => `• **${p.duration}** ➜ ${p.price}`).join('\n');
     const embed = new EmbedBuilder()
       .setColor(product.color)
       .setTitle('🎯 NOXUS • Select Silent Aim Plan')
       .setDescription(
         'Select your validity plan below to create your private order ticket:\n\n' +
-        '• **1 Day** ➜ ₹30\n' +
-        '• **7 Days** ➜ ₹149\n' +
-        '• **30 Days** ➜ ₹499\n' +
-        '• **Lifetime** ➜ ₹1,999\n\n' +
+        `${planListText}\n\n` +
         '👇 Choose your plan:'
       );
 
