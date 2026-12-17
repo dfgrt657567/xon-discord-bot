@@ -1,0 +1,20 @@
+{
+  "name": "xon-discord-bot",
+  "version": "1.0.0",
+  "description": "XON Official Discord Bot",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@discordjs/rest": "^2.4.3",
+    "@napi-rs/canvas": "^1.1.1",
+    "cors": "^2.8.5",
+    "discord.js": "^14.21.0",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2"
+  }
+}

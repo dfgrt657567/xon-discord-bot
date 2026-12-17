@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XON OFFICIAL — Bot Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1e1f22;
+      color: #dcddde;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 240px;
+      background: #2b2d31;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    #server-header {
+      padding: 16px;
+      background: #232428;
+      border-bottom: 1px solid #1e1f22;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #server-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #5865f2;
+    }
+
+    #server-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    #server-info-small {
+      font-size: 11px;
+      color: #949ba4;
+    }
+
+    #channels-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    #channels-list::-webkit-scrollbar { width: 4px; }
+    #channels-list::-webkit-scrollbar-thumb { background: #1e1f22; border-radius: 4px; }
+
+    .category-label {
+      padding: 16px 8px 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #949ba4;
+      letter-spacing: 0.5px;
+    }
+
+    .channel-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 16px;
+      margin: 1px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #949ba4;
+      font-size: 15px;
+      transition: all 0.1s;
+    }
+
+    .channel-item:hover { background: #35373c; color: #dcddde; }
+    .channel-item.active { background: #404249; color: #fff; }
+    .channel-item .hash { font-size: 18px; color: #80848e; margin-right: 2px; }
+    .channel-item.active .hash { color: #fff; }
+
+    /* ── Main Content ── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #313338;
+    }
+
+    #top-bar {
+      padding: 12px 16px;
+      background: #313338;
+      border-bottom: 1px solid #232428;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #top-bar .hash { font-size: 20px; color: #80848e; }
+    #selected-channel-name { font-weight: 700; color: #fff; font-size: 16px; }
+    #top-bar-sub { font-size: 12px; color: #949ba4; margin-left: auto; }
+
+    #content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #232428;
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      padding: 8px 20px;
+      background: none;
+      border: none;
+      color: #949ba4;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active { color: #fff; border-bottom-color: #5865f2; }
+    .tab-btn:hover { color: #dcddde; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── Form Elements ── */
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #b5bac1;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    textarea, input[type="text"], input[type="color"] {
+      width: 100%;
+      background: #1e1f22;
+      border: 1px solid #111214;
+      border-radius: 4px;
+      color: #dcddde;
+      padding: 10px 12px;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+      transition: border 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus { border-color: #5865f2; }
+
+    textarea { min-height: 120px; }
+
+    .form-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── Send Button ── */
+    #send-btn, #send-embed-btn {
+      background: #5865f2;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      align-self: flex-start;
+    }
+
+    #send-btn:hover, #send-embed-btn:hover { background: #4752c4; }
+    #send-btn:disabled, #send-embed-btn:disabled { background: #4e5058; cursor: not-allowed; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #57f287;
+      color: #000;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+      z-index: 999;
+      animation: slidein 0.2s ease;
+    }
+
+    #toast.error { background: #ed4245; color: #fff; }
+
+    @keyframes slidein {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ── Embed Preview ── */
+    #embed-preview {
+      border-left: 4px solid #5865f2;
+      background: #2b2d31;
+      border-radius: 0 4px 4px 0;
+      padding: 12px 16px;
+      display: none;
+    }
+
+    #embed-preview.show { display: block; }
+    #preview-title { font-weight: 700; color: #fff; margin-bottom: 6px; font-size: 15px; }
+    #preview-desc { color: #dcddde; font-size: 14px; white-space: pre-wrap; }
+    #preview-footer { color: #949ba4; font-size: 11px; margin-top: 8px; }
+
+    .preview-label {
+      font-size: 11px;
+      color: #5865f2;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* ── Templates ── */
+    .template-card {
+      background: #2b2d31;
+      border: 1px solid #3b3d44;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .template-card:hover { border-color: #5865f2; background: #35373c; transform: translateY(-2px); }
+    .template-icon { font-size: 32px; margin-bottom: 8px; }
+    .template-name { font-weight: 700; color: #fff; font-size: 14px; margin-bottom: 4px; }
+    .template-desc { font-size: 12px; color: #949ba4; }
+
+    /* ── Empty state ── */
+    #empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4e5058;
+      gap: 12px;
+    }
+
+    #empty-state .icon { font-size: 64px; }
+    #empty-state h2 { font-size: 20px; color: #80848e; }
+    #empty-state p { font-size: 14px; }
+
+    .no-channel { display: flex; }
+    .has-channel { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div id="server-header">
+      <img id="server-icon" src="" alt="Server" onerror="this.style.display='none'" />
+      <div>
+        <div id="server-name">Loading...</div>
+        <div id="server-info-small">0 members • 0 channels</div>
+      </div>
+    </div>
+    <div id="channels-list">
+      <div style="padding:16px;color:#949ba4;font-size:13px;">Loading channels...</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+
+    <!-- Empty state -->
+    <div id="empty-state">
+      <div class="icon">📢</div>
+      <h2>Select a Channel</h2>
+      <p>Left sidebar se koi channel choose karo phir message bhejo</p>
+    </div>
+
+    <!-- Message Panel (hidden until channel selected) -->
+    <div id="message-panel" style="display:none; flex-direction:column; height:100%;">
+      <div id="top-bar">
+        <span class="hash">#</span>
+        <span id="selected-channel-name">channel-name</span>
+        <span id="top-bar-sub">XON OFFICIAL Dashboard</span>
+      </div>
+
+      <div id="content">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('text')">💬 Text Message</button>
+          <button class="tab-btn" onclick="switchTab('embed')">🎨 Embed Message</button>
+          <button class="tab-btn" onclick="switchTab('templates')">⚡ Templates</button>
+        </div>
+
+        <!-- Text Tab -->
+        <div class="tab-content active" id="tab-text">
+          <div class="form-row">
+            <label>Message Content</label>
+            <textarea id="text-content" placeholder="Yahan apna message likho...&#10;&#10;Example:&#10;🎫 CRX PANEL EMI&#10;&#10;LIFETIME ANY PANEL FIRST PAY 50% AMOUNT..."></textarea>
+          </div>
+          <button id="send-btn" onclick="sendText()">📤 Send Message</button>
+        </div>
+
+        <!-- Embed Tab -->
+        <div class="tab-content" id="tab-embed">
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Embed Title</label>
+              <input type="text" id="embed-title" placeholder="e.g. CRX PANEL EMI 🎟️" oninput="updatePreview()" />
+            </div>
+            <div class="form-row">
+              <label>Embed Color</label>
+              <input type="color" id="embed-color" value="#5865f2" oninput="updatePreview()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Description</label>
+            <textarea id="embed-desc" placeholder="EMI details yahan likho...&#10;&#10;CRX BRUTAL PANEL 3500INR&#10;EMI PAY FIRST 2000 INR&#10;AFTER 15 DAYS 1200 INR..." oninput="updatePreview()" style="min-height:160px;"></textarea>
+          </div>
+          <div class="form-row">
+            <label>Footer Text (optional)</label>
+            <input type="text" id="embed-footer" placeholder="e.g. XON OFFICIAL • Powered by Bot" oninput="updatePreview()" />
+          </div>
+
+          <!-- Live Preview -->
+          <div>
+            <div class="preview-label">👁️ Live Preview</div>
+            <div id="embed-preview">
+              <div id="preview-title"></div>
+              <div id="preview-desc"></div>
+              <div id="preview-footer"></div>
+            </div>
+          </div>
+
+          <button id="send-embed-btn" onclick="sendEmbed()">📤 Send Embed</button>
+        </div>
+
+        <!-- Templates Tab -->
+        <div class="tab-content" id="tab-templates">
+          <div style="font-size:13px;color:#949ba4;margin-bottom:8px;">⚡ Ek click mein ready-made embeds bhejo</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+
+            <div class="template-card" onclick="sendTemplate('silentalm')">
+              <div class="template-icon">🎯</div>
+              <div class="template-name">Silent Aim</div>
+              <div class="template-desc">Features + Price list embed</div>
+            </div>
+
+            <div class="template-card" onclick="sendTemplate('uidbypass')">
+              <div class="template-icon">⚡</div>
+              <div class="template-name">UID Bypass</div>
+              <div class="template-desc">MSI/BlueStacks + Price list</div>
+            </div>
+
+            <div class="template-card" onclick="openAddTemplate()">
+              <div class="template-icon">➕</div>
+              <div class="template-name">Add Template</div>
+              <div class="template-desc">Naya template banao</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+<script>
+  let selectedChannelId = null;
+
+  // ─── Load server info ──────────────────────────────────────
+  async function loadInfo() {
+    try {
+      const res = await fetch('/api/info');
+      const data = await res.json();
+      document.getElementById('server-name').textContent = data.guildName || 'XON OFFICIAL';
+      document.getElementById('server-info-small').textContent =
+        `${data.memberCount} members • ${data.channelCount} channels`;
+      if (data.guildIcon) {
+        document.getElementById('server-icon').src = data.guildIcon;
+      }
+    } catch (e) {}
+  }
+
+  // ─── Load channels ─────────────────────────────────────────
+  async function loadChannels() {
+    try {
+      const res = await fetch('/api/channels');
+      const channels = await res.json();
+
+      const list = document.getElementById('channels-list');
+      list.innerHTML = '';
+
+      // Group by category
+      const grouped = {};
+      channels.forEach(ch => {
+        const cat = ch.category || 'No Category';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(ch);
+      });
+
+      for (const [catName, chs] of Object.entries(grouped)) {
+        const catEl = document.createElement('div');
+        catEl.className = 'category-label';
+        catEl.textContent = catName;
+        list.appendChild(catEl);
+
+        chs.forEach(ch => {
+          const el = document.createElement('div');
+          el.className = 'channel-item';
+          el.innerHTML = `<span class="hash">#</span> ${ch.name}`;
+          el.onclick = () => selectChannel(ch.id, ch.name);
+          el.id = `ch-${ch.id}`;
+          list.appendChild(el);
+        });
+      }
+    } catch (e) {
+      document.getElementById('channels-list').innerHTML =
+        '<div style="padding:16px;color:#ed4245;">❌ Bot se connect nahi ho paya</div>';
+    }
+  }
+
+  // ─── Select channel ────────────────────────────────────────
+  function selectChannel(id, name) {
+    selectedChannelId = id;
+    document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`ch-${id}`)?.classList.add('active');
+    document.getElementById('selected-channel-name').textContent = name;
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('message-panel').style.display = 'flex';
+  }
+
+  // ─── Switch tabs ────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active',
+        (i === 0 && tab === 'text') ||
+        (i === 1 && tab === 'embed') ||
+        (i === 2 && tab === 'templates')
+      );
+    });
+    document.getElementById('tab-text').classList.toggle('active', tab === 'text');
+    document.getElementById('tab-embed').classList.toggle('active', tab === 'embed');
+    document.getElementById('tab-templates').classList.toggle('active', tab === 'templates');
+  }
+
+  const TEMPLATES = {
+    silentalm: {
+      embed: {
+        title: '🎯 SILENT AIM  •  MAIN ID SAFE',
+        description:
+          '📌 **PREMIUM FEATURES**\n\n```diff\n+ Silent Aim (0 Fake Damage)\n+ Location ESP\n+ ESP Line\n+ ESP Health\n+ ESP Weapon\n+ ESP Skeleton\n+ Speed\n+ Main ID Safe\n+ Smooth Performance\n+ Fast Injection\n```\n\n💰 **PRICE LIST**\n\n```ini\n🕐 1 Day       ➜  ₹40\n📅 1 Week      ➜  ₹249\n🗓️ 1 Month     ➜  ₹499\n🗿 Lifetime    ➜  ₹3499\n```\n\n> ⚡ **Fast Activation** • 🛠️ **24/7 Support** • 🔒 **Main ID Supported**',
+        color: '#00d26a',
+        footer: 'XON Official • DM: 1060_m.m to purchase',
+      }
+    },
+    uidbypass: {
+      embed: {
+        title: '⚡ UID BYPASS  •  MAIN ID SAFE',
+        description:
+          '📌 **PREMIUM FEATURES**\n\n```diff\n+ MSI Supported\n+ BlueStacks Supported\n+ Stable Bypass\n+ Fast Activation\n+ Smooth Performance\n```\n\n💰 **PRICE LIST**\n\n```ini\n🕐 1 Day       ➜  ₹59\n📅 7 Days      ➜  ₹199\n🗓️ 15 Days     ➜  ₹399\n📆 1 Month     ➜  ₹699\n🗿 Lifetime    ➜  ₹3999\n```\n\n> ⚡ **Fast Delivery** • 🛠️ **24/7 Support** • 🔒 **Main ID Supported**',
+        color: '#ffb703',
+        footer: 'XON Official • DM: 1060_m.m to purchase',
+      }
+    }
+  };
+
+  async function sendTemplate(key) {
+    if (!selectedChannelId) return showToast('Pehle channel select karo!', true);
+    const t = TEMPLATES[key];
+    if (!t) return;
+    try {
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channelId: selectedChannelId, embed: t.embed }),
+      });
+      const data = await res.json();
+      if (data.success) showToast('✅ Template sent!');
+      else showToast(data.error, true);
+    } catch (e) {
+      showToast('❌ Error: ' + e.message, true);
+    }
+  }
+
+  function openAddTemplate() {
+    switchTab('embed');
+    showToast('💡 Embed tab mein likho aur send karo!');
+  }
+
+  // ─── Live embed preview ────────────────────────────────────
+  function updatePreview() {
+    const title = document.getElementById('embed-title').value;
+    const desc = document.getElementById('embed-desc').value;
+    const footer = document.getElementById('embed-footer').value;
+    const color = document.getElementById('embed-color').value;
+
+    const preview = document.getElementById('embed-preview');
+    if (title || desc) {
+      preview.classList.add('show');
+      preview.style.borderLeftColor = color;
+      document.getElementById('preview-title').textContent = title;
+      document.getElementById('preview-desc').textContent = desc;
+      document.getElementById('preview-footer').textContent = footer;
+    } else {
+      preview.classList.remove('show');
+    }
+  }
+
+  // ─── Send text message ─────────────────────────────────────
+  async function sendText() {
+    if (!selectedChannelId) return showToast('Pehle channel select karo!', true);
+    const content = document.getElementById('text-content').value.trim();
+    if (!content) return showToast('Message empty hai!', true);
+
+    const btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sending...';
+
+    try {
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channelId: selectedChannelId, content }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('✅ Message sent!');
+        document.getElementById('text-content').value = '';
+      } else {
+        showToast(data.error, true);
+      }
+    } catch (e) {
+      showToast('❌ Error: ' + e.message, true);
+    }
+
+    btn.disabled = false;
+    btn.textContent = '📤 Send Message';
+  }
+
+  // ─── Send embed ────────────────────────────────────────────
+  async function sendEmbed() {
+    if (!selectedChannelId) return showToast('Pehle channel select karo!', true);
+    const title = document.getElementById('embed-title').value.trim();
+    const description = document.getElementById('embed-desc').value.trim();
+    const footer = document.getElementById('embed-footer').value.trim();
+    const color = document.getElementById('embed-color').value;
+
+    if (!title && !description) return showToast('Title ya description chahiye!', true);
+
+    const btn = document.getElementById('send-embed-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sending...';
+
+    try {
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channelId: selectedChannelId,
+          embed: { title, description, color, footer },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('✅ Embed sent!');
+      } else {
+        showToast(data.error, true);
+      }
+    } catch (e) {
+      showToast('❌ Error: ' + e.message, true);
+    }
+
+    btn.disabled = false;
+    btn.textContent = '📤 Send Embed';
+  }
+
+  // ─── Toast notification ────────────────────────────────────
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = isError ? 'error' : '';
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 3000);
+  }
+
+  // Init
+  loadInfo();
+  loadChannels();
+</script>
+</body>
+</html>
