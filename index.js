@@ -245,16 +245,23 @@ const allCommands = [
       .setDescription('Get information about a user')
       .addUserOption(opt => opt.setName('user').setDescription('User to lookup').setRequired(false)),
     async execute(interaction) {
-      const member = interaction.options.getMember('user') ?? interaction.member;
-      const user = member.user;
+      const targetUser = interaction.options.getUser('user') || interaction.user;
+      const member =
+        interaction.options.getMember('user') ||
+        (interaction.guild ? await interaction.guild.members.fetch(targetUser.id).catch(() => null) : null) ||
+        interaction.member;
+      const user = member?.user || targetUser;
+      const joinedField = member?.joinedTimestamp
+        ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`
+        : 'Unknown';
       const embed = new EmbedBuilder()
-        .setColor(member.displayHexColor || 0x5865f2)
+        .setColor(member?.displayHexColor || 0x5865f2)
         .setTitle(`👤 ${user.username}`)
         .setThumbnail(user.displayAvatarURL({ dynamic: true, size: 256 }))
         .addFields(
           { name: '🆔 User ID', value: user.id, inline: true },
           { name: '🤖 Bot?', value: user.bot ? 'Yes' : 'No', inline: true },
-          { name: '📅 Joined Server', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`, inline: true },
+          { name: '📅 Joined Server', value: joinedField, inline: true },
         )
         .setTimestamp();
       await interaction.reply({ embeds: [embed] });
@@ -800,8 +807,17 @@ client.on('guildMemberAdd', async member => {
 });
 
 // ─── Error Resilience (Prevent crashes on transient network errors) ───
+client.on('error', err => {
+  console.error('Discord client error:', err?.message || err);
+});
+client.on('shardError', err => {
+  console.error('Discord shard error:', err?.message || err);
+});
 process.on('unhandledRejection', err => {
   console.error('Unhandled Promise Rejection:', err?.message || err);
+});
+process.on('uncaughtException', err => {
+  console.error('Uncaught Exception:', err?.stack || err);
 });
 
 // ─── Web Server & Health Check (Immediate bind for Render) ───────────

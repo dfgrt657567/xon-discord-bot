@@ -2,8 +2,8 @@ const path = require('path');
 const fs = require('fs');
 const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
-const { parseGIF, decompressFrames } = require('gifuct-js');
-const GIFEncoder = require('gif-encoder-2');
+const { parseGIF, decompressFrame } = require('gifuct-js');
+const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 
 const GIF_TEMPLATE_PATH = path.join(__dirname, '..', 'assets', 'welcome_template.gif');
 const STATIC_TEMPLATE_PATH = path.join(__dirname, '..', 'assets', 'welcome_template.jpg');
@@ -104,66 +104,113 @@ async function createWelcomeOverlay(member, W, H, sx, sy) {
   return overlayCanvas;
 }
 
+let cachedBuffers = null;
+function getRenderBuffers(sw, sh, w, h) {
+  if (
+    cachedBuffers &&
+    cachedBuffers.sw === sw &&
+    cachedBuffers.sh === sh &&
+    cachedBuffers.w === w &&
+    cachedBuffers.h === h
+  ) {
+    return cachedBuffers;
+  }
+  const compCanvas = createCanvas(sw, sh);
+  const patchCanvas = createCanvas(sw, sh);
+  const patchCtx = patchCanvas.getContext('2d');
+  const outCanvas = createCanvas(w, h);
+  const outCtx = outCanvas.getContext('2d');
+  outCtx.imageSmoothingEnabled = true;
+  outCtx.imageSmoothingQuality = 'medium';
+  cachedBuffers = {
+    sw,
+    sh,
+    w,
+    h,
+    compCanvas,
+    compCtx: compCanvas.getContext('2d'),
+    patchCanvas,
+    patchCtx,
+    patchImageData: patchCtx.createImageData(sw, sh),
+    outCanvas,
+    outCtx,
+  };
+  return cachedBuffers;
+}
+
 async function generateAnimatedGifAttachment(member) {
   return enqueueRender(async () => {
     const raw = fs.readFileSync(GIF_TEMPLATE_PATH);
     const gif = parseGIF(raw);
-    const frames = decompressFrames(gif, true);
+    const imgFrames = gif.frames.filter(f => f.image);
     const SW = gif.lsd.width;
     const SH = gif.lsd.height;
-    const W = 400;
-    const H = 225;
+    const W = 384;
+    const H = 216;
 
     const overlayCanvas = await createWelcomeOverlay(member, W, H, W / SW, H / SH);
+    const {
+      compCanvas,
+      compCtx,
+      patchCanvas,
+      patchCtx,
+      patchImageData,
+      outCanvas,
+      outCtx,
+    } = getRenderBuffers(SW, SH, W, H);
+    compCtx.clearRect(0, 0, SW, SH);
 
-    const compCanvas = createCanvas(SW, SH);
-    const compCtx = compCanvas.getContext('2d');
-    const patchCanvas = createCanvas(SW, SH);
-    const patchCtx = patchCanvas.getContext('2d');
-    const outCanvas = createCanvas(W, H);
-    const outCtx = outCanvas.getContext('2d');
-    outCtx.imageSmoothingEnabled = true;
-    outCtx.imageSmoothingQuality = 'high';
-
-    const encoder = new GIFEncoder(W, H, 'octree', true);
-    encoder.setRepeat(0);
-    encoder.setQuality(16);
-    encoder.setDelay(20); // 50 FPS smooth GIF limit in Discord/Chromium
-    encoder.start();
-
+    const encoder = GIFEncoder();
     let previousImageData = null;
-    for (let i = 0; i < frames.length; i++) {
-      const f = frames[i];
+
+    for (let i = 0; i < imgFrames.length; i++) {
+      const f = decompressFrame(imgFrames[i], gif.gct, true);
       if (f.disposalType === 3) {
         previousImageData = compCtx.getImageData(0, 0, SW, SH);
       }
 
       const { width, height, left, top } = f.dims;
-      if (patchCanvas.width !== width || patchCanvas.height !== height) {
-        patchCanvas.width = width;
-        patchCanvas.height = height;
+      const copyW = Math.min(width, SW);
+      const copyH = Math.min(height, SH);
+      const src = f.patch;
+      for (let row = 0; row < copyH; row++) {
+        patchImageData.data.set(
+          src.subarray(row * width * 4, row * width * 4 + copyW * 4),
+          row * SW * 4
+        );
       }
-      const imgData = patchCtx.createImageData(width, height);
-      imgData.data.set(f.patch);
-      patchCtx.putImageData(imgData, 0, 0);
-      compCtx.drawImage(patchCanvas, left, top);
+      patchCtx.putImageData(patchImageData, 0, 0, 0, 0, copyW, copyH);
+      compCtx.drawImage(patchCanvas, 0, 0, copyW, copyH, left, top, copyW, copyH);
 
       outCtx.clearRect(0, 0, W, H);
       outCtx.drawImage(compCanvas, 0, 0, W, H);
       outCtx.drawImage(overlayCanvas, 0, 0);
 
-      encoder.addFrame(outCtx);
+      const rgba = outCanvas.data();
+      const palette = quantize(rgba, 128);
+      const index = applyPalette(rgba, palette);
+      encoder.writeFrame(index, W, H, {
+        palette,
+        delay: 20, // 50 FPS smooth GIF limit in Discord/Chromium
+        repeat: i === 0 ? 0 : undefined,
+      });
 
       if (f.disposalType === 2) {
         compCtx.clearRect(left, top, width, height);
       } else if (f.disposalType === 3 && previousImageData) {
         compCtx.putImageData(previousImageData, 0, 0);
       }
-      frames[i] = null;
+
+      // Yield to the event loop every 4 frames so /userinfo, /ticket, /health & heartbeats stay responsive
+      if ((i & 3) === 3) {
+        await new Promise(resolve => setImmediate(resolve));
+      }
     }
 
     encoder.finish();
-    return new AttachmentBuilder(encoder.out.getData(), { name: 'welcome_card.gif' });
+    const bytes = encoder.bytes();
+    const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return new AttachmentBuilder(buffer, { name: 'welcome_card.gif' });
   });
 }
 
