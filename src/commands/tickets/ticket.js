@@ -91,6 +91,15 @@ const PRODUCTS = {
       { label: '💬 10,000 Comments — ₹75,000', value: '10k_comments', price: '₹75,000', duration: '10,000 Comments' },
     ],
   },
+  chams: {
+    label: '🔥 NOXUS — Chams DLL',
+    description: 'Only-Location Chams DLL, MSI & BlueStacks, Lifetime Access',
+    color: 0x00e5ff,
+    noxusOnly: true,
+    plans: [
+      { label: '💎 Lifetime Access — ₹699', value: 'life', price: '₹699', duration: 'Lifetime' },
+    ],
+  },
   support: {
     label: '🛠️ General Support / Help',
     description: 'General questions, assistance or queries',
@@ -166,8 +175,8 @@ module.exports = {
 
   // Called from interactionCreate.js for button clicks
   async handleButton(interaction, client, args) {
-    const [type] = args;
-    if (type === 'open') return handleOpen(interaction);
+    const [type, productHint] = args;
+    if (type === 'open') return handleOpen(interaction, productHint || null);
     if (type === 'close') return handleClose(interaction);
     if (type === 'confirm_close') return confirmClose(interaction);
     if (type === 'cancel') return interaction.update({ content: '❌ Ticket close cancelled.', embeds: [], components: [] });
@@ -258,7 +267,7 @@ async function handleSetup(interaction) {
 }
 
 // ─── /ticket open (Step 1: Product Selection) ───────────────
-async function handleOpen(interaction) {
+async function handleOpen(interaction, productHint = null) {
   const existing = getUserTicketChannel(interaction.guild, interaction.user.id);
   if (existing) {
     return interaction.reply({
@@ -271,9 +280,10 @@ async function handleOpen(interaction) {
     });
   }
 
-  // NOXUS server: Dedicated to Silent Aim only
+  // NOXUS server: Dedicated single-product ticket flow based on channel/button
   if (interaction.guildId === '1410262377865154692') {
-    const product = PRODUCTS.silent;
+    const productKey = (productHint === 'chams' || interaction.channelId === '1575076906435608721') ? 'chams' : 'silent';
+    const product = PRODUCTS[productKey];
     const planOptions = product.plans.map(p => ({
       label: p.label,
       value: p.value,
@@ -281,8 +291,8 @@ async function handleOpen(interaction) {
     }));
 
     const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('ticket_plan:silent')
-      .setPlaceholder('⏱️ Select Silent Aim Validity Plan...')
+      .setCustomId(`ticket_plan:${productKey}`)
+      .setPlaceholder(`⏱️ Select ${productKey === 'chams' ? 'Chams DLL' : 'Silent Aim'} Plan...`)
       .addOptions(planOptions);
 
     const row = new ActionRowBuilder().addComponents(selectMenu);
@@ -290,7 +300,7 @@ async function handleOpen(interaction) {
     const planListText = product.plans.map(p => `• **${p.duration}** ➜ ${p.price}`).join('\n');
     const embed = new EmbedBuilder()
       .setColor(product.color)
-      .setTitle('🎯 NOXUS • Select Silent Aim Plan')
+      .setTitle(productKey === 'chams' ? '🔥 NOXUS • Chams DLL (Only-Location)' : '🎯 NOXUS • Select Silent Aim Plan')
       .setDescription(
         'Select your validity plan below to create your private order ticket:\n\n' +
         `${planListText}\n\n` +
@@ -300,11 +310,13 @@ async function handleOpen(interaction) {
     return interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
   }
 
-  const productOptions = Object.entries(PRODUCTS).map(([key, item]) => ({
-    label: item.label,
-    value: key,
-    description: item.description,
-  }));
+  const productOptions = Object.entries(PRODUCTS)
+    .filter(([, item]) => !item.noxusOnly)
+    .map(([key, item]) => ({
+      label: item.label,
+      value: key,
+      description: item.description,
+    }));
 
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId('ticket_product')
